@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FeedMate · dotfarm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A20; --paper:#F1F4EC; --card:#FFFFFF;
+    --green:#2E6B3F; --green-dark:#1F4A2C; --green-soft:#E4EEE3;
+    --gold:#E0A100; --gold-soft:#FBF3DA;
+    --rust:#C2521E; --rust-soft:#FAE9DF;
+    --line:#D9DECF; --mute:#6B7565; --silo:#4A6B2E;
+    --mono:'IBM Plex Mono',monospace; --sans:'Archivo',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:var(--mono)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--ink);color:var(--paper)}
+  .brand{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:20px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--gold);font-weight:600}
+  h1{font-weight:900;font-size:30px;letter-spacing:-.03em;line-height:1}
+  .tagline{font-family:var(--mono);font-size:11px;color:#9FAF9C;text-align:right;line-height:1.5}
+  .tabs{display:flex;gap:4px;margin-top:16px}
+  .tab{font-size:13.5px;font-weight:800;padding:9px 16px;border-radius:7px 7px 0 0;border:none;background:transparent;color:#9FAF9C}
+  .tab.on{background:var(--paper);color:var(--ink)}
+
+  section{padding-top:36px}
+  section:first-child{padding-top:28px}
+  .sec-tag{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .sec-num{font-family:var(--mono);background:var(--ink);color:var(--paper);font-size:12px;font-weight:600;padding:3px 9px;border-radius:3px;letter-spacing:.08em}
+  .sec-tag h2{font-weight:800;font-size:17px;letter-spacing:-.01em;text-transform:uppercase}
+
+  .grid{display:grid;gap:8px}
+  .species-grid{grid-template-columns:repeat(3,1fr);margin-bottom:20px}
+  @media(min-width:560px){.species-grid{grid-template-columns:repeat(6,1fr)}}
+  .sp-btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;color:var(--ink)}
+  .sp-btn.on{background:var(--green);border-color:var(--green);color:#fff}
+  .sp-btn .ico{font-size:22px}
+  .sp-btn .nm{font-size:10.5px;font-weight:700;margin-top:3px;line-height:1.15}
+  .sp-btn .fc{font-family:var(--mono);font-size:9.5px;margin-top:2px;color:var(--mute)}
+  .sp-btn.on .fc{color:var(--gold-soft)}
+
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .pill{font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--mute)}
+  .pill.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .pill.crop{border-radius:8px;text-align:left}
+  .pill.crop.on{border-color:var(--silo);background:var(--silo);color:#fff}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fields.three{grid-template-columns:1fr 1fr 1fr}
+  label.f{display:block}
+  .f-lbl{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.07em;text-transform:uppercase;display:block;margin-bottom:4px}
+  .inp{font-size:16px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:9px 12px;width:100%;outline:none}
+  .inp:focus{border-color:var(--green)}
+
+  .chk-row{display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer}
+  .chk{width:24px;height:24px;min-width:24px;border-radius:5px;border:2px solid var(--line);background:#fff;color:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .chk.on{border-color:var(--green);background:var(--green)}
+
+  .stage-row{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+  .stage-btn{flex:1 1 100px;background:var(--card);border:1.5px solid var(--line);border-radius:7px;padding:8px 6px;text-align:left}
+  .stage-btn.on{background:var(--gold);border-color:var(--gold)}
+  .stage-btn .lb{font-weight:800;font-size:12.5px;color:var(--ink)}
+  .stage-btn .wk{font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+  .stage-btn.on .wk{color:var(--green-dark)}
+
+  .note{border-radius:8px;padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-top:12px}
+  .note.info{background:var(--gold-soft);border:1.5px solid #EAD9A6;color:var(--green-dark)}
+  .note.warn{background:var(--rust-soft);border:1.5px solid #E7C4AE;color:var(--rust)}
+  .note.good{background:var(--green-soft);border:1.5px solid #BFD4BC;color:var(--green-dark)}
+  .subnote{margin-top:8px;font-size:12.5px;color:var(--mute);font-style:italic;line-height:1.5}
+  .footnote{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}
+
+  .ticket{background:var(--card);border:2px dashed var(--ink);border-radius:4px;padding:18px 16px}
+  .ticket.silo{border-color:var(--silo)}
+  .t-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .t-meta{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+  .t-count{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--mute)}
+  .t-count.done{color:var(--green)}
+  .t-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .t-name{font-size:13.5px;font-weight:700}
+  .t-row.done .t-name{text-decoration:line-through;color:var(--mute)}
+  .t-pct{font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+  .t-qty{font-family:var(--mono);font-size:15px;font-weight:700;white-space:nowrap;margin-left:auto}
+  .t-mid{flex:1;min-width:0}
+  .t-price{width:76px;padding:5px 8px;font-size:12.5px}
+  .t-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;flex-wrap:wrap;gap:8px}
+  .link-btn{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--green);background:none;border:none;padding:0;text-decoration:underline}
+  .t-total{font-family:var(--mono);font-size:15px;font-weight:700}
+  .t-total .cost{color:var(--green)}
+
+  .step-row{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .step-row:last-child{border-bottom:none}
+  .step-txt{font-size:13.5px;line-height:1.5}
+  .step-row.done .step-txt{text-decoration:line-through;color:var(--mute)}
+  .step-n{font-family:var(--mono);font-weight:700;margin-right:6px}
+  .prog{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--mute);margin-bottom:8px}
+  .prog.done{color:var(--green)}
+
+  .result{margin-top:14px;border-radius:8px;padding:14px}
+  .result .big{font-family:var(--mono);font-weight:700;font-size:26px}
+  .result .adg{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:2px}
+  .result .msg{font-size:13px;margin-top:4px;line-height:1.5}
+  .result.good{background:var(--green-soft)}.result.good .big{color:var(--green-dark)}
+  .result.ok{background:var(--gold-soft)}.result.ok .big{color:var(--green-dark)}
+  .result.high{background:var(--rust-soft)}.result.high .big{color:var(--rust)}
+  .result.err{background:var(--rust-soft);font-size:13.5px;font-weight:600;color:var(--rust)}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
+  .stat .s-lbl{font-family:var(--mono);font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+  .stat .s-val{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1.2}
+  .stat .s-sub{font-size:12px;color:var(--mute);margin-top:1px}
+
+  .q-row{padding:10px 0;border-bottom:1px solid var(--line)}
+  .q-row:last-child{border-bottom:none}
+  .q-k{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--silo);text-transform:uppercase;letter-spacing:.07em}
+  .q-v{font-size:13.5px;line-height:1.5;margin-top:2px}
+
+  .crop-grid{grid-template-columns:repeat(3,1fr);margin-bottom:16px}
+  @media(min-width:560px){.crop-grid{grid-template-columns:repeat(5,1fr)}}
+  .crop-btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:11px 8px;text-align:left;color:var(--ink)}
+  .crop-btn.on{background:var(--silo);border-color:var(--silo);color:#fff}
+  .crop-btn .nm{font-size:12px;font-weight:800;line-height:1.2}
+  .crop-btn .rd{font-family:var(--mono);font-size:9.5px;margin-top:3px;color:var(--mute)}
+  .crop-btn.on .rd{color:#D6E5C4}
+
+  footer{margin-top:40px;padding:14px 0 60px;border-top:1.5px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--mute);line-height:1.6}
+  .hidden{display:none}
+  .mt12{margin-top:12px}.mt16{margin-top:16px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <div class="eyebrow">DOTFARM</div>
+        <h1>FeedMate</h1>
+      </div>
+      <div class="tagline">rations &amp; forage planning<br>6 livestock types · silage · FCR</div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" id="tab-rations" onclick="setTab('rations')">Feed rations</button>
+      <button class="tab" id="tab-silage" onclick="setTab('silage')">Silage</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="view-rations"></div>
+  <div id="view-silage" class="hidden"></div>
+  <footer>
+    FeedMate · dotfarm — rations from the farm formulation book; silage guidance from standard references.
+    Introduce any new feed gradually and keep clean water in front of the animals at all times.
+    Your ticks, prices and settings are saved on this device.
+  </footer>
+</main>
+
+<script>
+/* ================= DATA ================= */
+const SPECIES=[
+ {id:"poultry",name:"Chickens & Ducks",icon:"🐔",fcr:1.5,unit:"kg",
+  multiplier:{label:"Feeding ducks (×2 quantities)",factor:2},
+  stages:[{id:"S",label:"Starter",from:1,to:3},{id:"G",label:"Grower",from:4,to:5},{id:"F",label:"Finisher",from:6,to:7}],
+  ingredients:[
+   {name:"Yellow maize",a:{S:.66,G:.9,F:.89}},
+   {name:"Soya bean meal (48% CP)",a:{S:.42,G:.45,F:.48}},
+   {name:"Premium fishmeal",a:{S:.06,G:.07,F:.05}},
+   {name:"Vegetable oil",a:{S:.03,G:.04,F:.04}},
+   {name:"Limestone powder",a:{S:.025,G:.025,F:.025}},
+   {name:"Monocalcium phosphate",a:{S:.008,G:.008,F:.008}},
+   {name:"DL-Methionine + L-Lysine",a:{S:.001,G:.001,F:.001}},
+   {name:"Broiler premix",a:{S:.001,G:.001,F:.001}}]},
+ {id:"quail",name:"Quail & Pigeons",icon:"🐦",fcr:2.2,unit:"g",
+  multiplier:{label:"Feeding pigeons (×2 quantities)",factor:2},
+  stages:[{id:"S",label:"Starter",from:1,to:2},{id:"G",label:"Grower",from:3,to:6}],
+  ingredients:[
+   {name:"Yellow maize / sorghum",a:{S:70,G:240}},
+   {name:"Soya bean meal (48% CP)",a:{S:60,G:190}},
+   {name:"Premium fishmeal",a:{S:15,G:30}},
+   {name:"Wheat bran / pollard",a:{S:3,G:17}},
+   {name:"Limestone + DCP",a:{S:1,G:19}},
+   {name:"Avian premix + amino acids",a:{S:2,G:2}}]},
+ {id:"pig",name:"Pigs",icon:"🐷",fcr:2.6,unit:"kg",
+  preNote:"Before week 8, piglets should be on sow's milk plus a commercial creep feed — this ration starts at week 8.",
+  stages:[{id:"S",label:"Starter",from:8,to:12},{id:"G",label:"Grower",from:13,to:18},{id:"F",label:"Finisher",from:19,to:24}],
+  ingredients:[
+   {name:"Yellow maize",a:{S:17.5,G:54,F:69}},
+   {name:"Soya bean meal",a:{S:9.8,G:19.8,F:19.4}},
+   {name:"Wheat bran / hominy",a:{S:4,G:10.8,F:10}},
+   {name:"Premium fishmeal",a:{S:2.45,G:2.05,F:0}},
+   {name:"Vegetable oil",a:{S:.35,G:.9,F:.25}},
+   {name:"Limestone powder",a:{S:.42,G:.98,F:.3}},
+   {name:"DCP / MCP",a:{S:.14,G:.36,F:.15}},
+   {name:"Synthetic L-Lysine",a:{S:.07,G:.09,F:.1}},
+   {name:"Pig premix + phytase",a:{S:.07,G:.07,F:.1}}]},
+ {id:"rabbit",name:"Rabbits & Guinea Pigs",icon:"🐰",fcr:3.0,fcrNote:"typical target",unit:"kg",
+  gapNote:"Weeks 7–8 are a transition: blend the weaner and grower mixes 50/50 to avoid digestive upsets.",
+  stages:[{id:"W",label:"Weaner",from:4,to:6},{id:"G",label:"Grower",from:9,to:14}],
+  ingredients:[
+   {name:"Alfalfa (lucerne)",a:{W:1,G:1.75}},
+   {name:"Wheat bran / pollard",a:{W:.62,G:1.48}},
+   {name:"Yellow maize meal",a:{W:.3,G:.95}},
+   {name:"Soya bean meal",a:{W:.38,G:.67}},
+   {name:"Molasses",a:{W:.1,G:.12}},
+   {name:"Limestone + DCP",a:{W:.06,G:.01}},
+   {name:"Rabbit premix",a:{W:.04,G:.02}}]},
+ {id:"goat",name:"Goats & Sheep",icon:"🐐",fcr:5.5,unit:"kg",
+  extraNote:"Concentrate ration — always provide free-choice roughage (hay, browse or silage from the Silage tab) and clean water alongside.",
+  stages:[{id:"S",label:"Kid / Lamb",from:2,to:12},{id:"G",label:"Grower",from:13,to:28}],
+  ingredients:[
+   {name:"Crushed yellow maize",a:{S:13.5,G:40.5}},
+   {name:"Wheat bran / hominy",a:{S:4.5,G:25.5}},
+   {name:"Soybean / sunflower cake",a:{S:6.66,G:12.66}},
+   {name:"Lucerne meal",a:{S:3,G:7}},
+   {name:"Molasses",a:{S:1.5,G:3}},
+   {name:"Ammonium chloride",a:{S:.15,G:.45}},
+   {name:"Limestone + sodium bicarb",a:{S:.45,G:.75}},
+   {name:"Ruminant vit/min premix",a:{S:.3,G:.2}}]},
+ {id:"fish",name:"Fish",icon:"🐟",fcr:1.3,unit:"g",
+  stages:[{id:"S",label:"Fry / Starter",from:1,to:4},{id:"G",label:"Grower",from:5,to:12},{id:"F",label:"Finisher",from:13,to:24}],
+  ingredients:[
+   {name:"Soybean meal (48% CP)",a:{S:12.5,G:76,F:151.5}},
+   {name:"Yellow maize flour",a:{S:3,G:38,F:114}},
+   {name:"Wheat flour (binder)",a:{S:9,G:36,F:45}},
+   {name:"Premium fishmeal",a:{S:20,G:38,F:85}},
+   {name:"Fish oil / soy lecithin",a:{S:3,G:7,F:27}},
+   {name:"Dicalcium phosphate",a:{S:1,G:3,F:15}},
+   {name:"Aqua vit C premix",a:{S:1.5,G:2,F:1.5}}]}
+];
+
+const MIX_STEPS=[
+ "Check your scale is accurate — weigh a known object first.",
+ "Gather every ticked ingredient near the mixing area, dry and off the floor.",
+ "Grind maize and other whole grains to a uniform, coarse-flour texture.",
+ "Pre-mix: stir the premix, amino acids and minerals into 1–2 kg of maize meal first (micro-ingredients never go straight into the big pile).",
+ "Layer the bulk ingredients — maize, soya, bran/fishmeal — on a clean tarp or in the mixer.",
+ "Add the pre-mix layer, then drizzle oil or molasses evenly over the top.",
+ "Mix thoroughly for 5–10 minutes: turn the pile corner-to-corner at least 4 full times, until the colour is even with no streaks.",
+ "Take a handful from 3 different spots — texture and colour should be identical.",
+ "Bag it, and label each bag with species, stage and mixing date.",
+ "Store off the ground in a dry, rodent-proof place. Use within 4–6 weeks."];
+
+const CROPS=[
+ {id:"maize",name:"Maize",density:650,molasses:0,ferment:21,yieldT:40,
+  ready:"Squeeze a grain open — it should be soft and doughy, not milky. Usually the hard-dough stage, when the lower leaves start to dry.",
+  note:"Maize carries enough natural sugar to ferment on its own. Molasses is optional insurance if the crop is over-mature or dry."},
+ {id:"sorghum",name:"Forage sorghum",density:640,molasses:1,ferment:21,yieldT:35,
+  ready:"Same test as maize — the seed should be soft but not milky when you squeeze it open.",
+  note:"Cut above 40 cm and wilt briefly. Don't ensile drought-stressed sorghum straight away — prussic acid needs time to break down."},
+ {id:"napier",name:"Napier / bana grass",density:600,molasses:3,ferment:21,yieldT:35,
+  ready:"About one metre tall — roughly waist height on a grown person, around 100 days after planting or cutting back.",
+  note:"Napier is low in sugar, so molasses is essential. Older, taller grass makes poor, mouldy silage."},
+ {id:"cane",name:"Sugarcane tops",density:620,molasses:1,ferment:21,yieldT:null,
+  ready:"Collect tops fresh at cane harvest and ensile the same day — they dry out and lose quality within about 24 hours.",
+  note:"Naturally high in sugar but low in protein. Feed alongside a cake or legume so animals still get enough protein."},
+ {id:"hyacinth",name:"Water hyacinth",density:700,molasses:0,bran:true,ferment:17,yieldT:null,
+  ready:"Take fresh plants from clean, uncontaminated water. Remove the roots, chop the shoots and air-dry about two days until the leaves just begin to wilt.",
+  note:"Mix chopped hyacinth with maize bran at roughly 11:1 by weight so the bran coats every piece. Ready in 14–20 days. Without bran or molasses it stores and feeds poorly."}
+];
+
+const SILAGE_STEPS=[
+ "Confirm the crop is at the right stage using the harvest test above.",
+ "If the forage is wet from rain or still very immature, cut it and leave it in the sun a few hours to wilt — aim for 60–70% moisture.",
+ "Clean the pit or bagging area completely and spread a large plastic sheet over the floor and walls.",
+ "Chop the forage into roughly 2–3 cm (one inch) lengths — long material traps air and spoils.",
+ "If using molasses, dilute it with water at 1 part molasses to 2 parts water and sprinkle evenly over each layer.",
+ "Fill in layers of about 15–20 cm, compacting each layer hard before adding the next. This is the step most people rush — trapped air is what ruins silage.",
+ "Seal airtight: cover the pit with plastic and weigh it down with soil, or tie both ends of the tube after squeezing out every bit of air.",
+ "Protect from sun, rain, rodents and livestock. Stack bags upside down so a tear doesn't let air in.",
+ "Leave it sealed for the full fermentation period — no checking, no peeking.",
+ "At feed-out, open only a small face, take what you need for a day or two, and reseal immediately."];
+
+const QUALITY_CHECKS=[
+ ["Colour","Olive-green to golden brown. Dark brown or black means it overheated."],
+ ["Smell","Sweet, or sharp like vinegar. Rancid or rotten smells mean it spoiled."],
+ ["Texture","Firm and moist. Slimy or soapy means butyric fermentation — don't feed it."],
+ ["Mould","White or blue-green patches near the surface. Cut those out and discard; feed the rest."],
+ ["pH","Below 4.2 for wet crops, below 4.8 for wilted. Test with paper strips if you have them."]];
+
+/* ================= STATE + STORAGE ================= */
+const DEFAULTS={
+ tab:"rations",spId:"poultry",mode:"animals",count:"50",age:"1",batchKg:"50",
+ useMult:false,manualStage:null,showPrices:false,
+ gathered:{},mixSteps:{},prices:{},
+ fFeed:"",fN:"",fW0:"",fW1:"",fDays:"",
+ cropId:"maize",method:"pit",L:"3",W:"2",D:"1.5",bags:"50",bagKg:"60",
+ head:"20",perHead:"3",sealDate:new Date().toISOString().slice(0,10),silSteps:{}
+};
+let S={...DEFAULTS};
+const KEY="feedmate_dotfarm_v1";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){const p=JSON.parse(raw);S={...DEFAULTS,...p,gathered:p.gathered||{},mixSteps:p.mixSteps||{},prices:p.prices||{},silSteps:p.silSteps||{}};}
+ }catch(e){S={...DEFAULTS};}
+}
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const sp=()=>SPECIES.find(s=>s.id===S.spId);
+const crop=()=>CROPS.find(c=>c.id===S.cropId);
+function fmt(n){return n>=100?Math.round(n).toLocaleString():n>=10?String(+n.toFixed(1)):String(+n.toFixed(3));}
+function fmtQty(n,u){if(u==="g"&&n>=1000)return fmt(n/1000)+" kg";if(u==="kg"&&n>=1000)return fmt(n/1000)+" t";return fmt(n)+" "+u;}
+function fmtT(kg){return kg>=1000?(kg/1000).toFixed(2)+" t":Math.round(kg)+" kg";}
+function stageFor(spx,age){
+ if(age==null||isNaN(age))return{type:"none"};
+ const st=spx.stages,first=st[0],last=st[st.length-1];
+ if(age<first.from)return{type:"before"};
+ if(age>last.to)return{type:"after"};
+ for(const s of st)if(age>=s.from&&age<=s.to)return{type:"in",stage:s};
+ return{type:"gap"};
+}
+function curStage(){
+ if(S.manualStage!=null)return sp().stages.find(s=>s.id===S.manualStage)||null;
+ const a=stageFor(sp(),parseFloat(S.age));
+ return a.type==="in"?a.stage:null;
+}
+function gKey(name){const st=curStage();return S.spId+(st?st.id:"")+"::"+name;}
+
+/* ================= TABS ================= */
+function setTab(t){
+ S.tab=t;save();
+ $("tab-rations").classList.toggle("on",t==="rations");
+ $("tab-silage").classList.toggle("on",t==="silage");
+ $("view-rations").classList.toggle("hidden",t!=="rations");
+ $("view-silage").classList.toggle("hidden",t!=="silage");
+}
+
+/* ================= RATIONS ================= */
+function buildRations(){
+ const v=$("view-rations");
+ v.innerHTML=`
+  <section>
+   <div class="sec-tag"><span class="sec-num">01</span><h2>Set up the batch</h2></div>
+   <div class="grid species-grid" id="sp-grid"></div>
+   <div class="card">
+    <div class="pill-row">
+     <button class="pill" id="mode-animals" onclick="setMode('animals')">By number of animals</button>
+     <button class="pill" id="mode-batch" onclick="setMode('batch')">By batch size (kg)</button>
+    </div>
+    <div class="fields">
+     <label class="f" id="wrap-count"><span class="f-lbl" id="lbl-count">Number of animals</span>
+      <input class="inp" id="in-count" type="number" min="1" step="1" inputmode="numeric"></label>
+     <label class="f hidden" id="wrap-batch"><span class="f-lbl">Batch size to mix (kg)</span>
+      <input class="inp" id="in-batch" type="number" min="1" inputmode="decimal"></label>
+     <label class="f"><span class="f-lbl">Age of animals (weeks)</span>
+      <input class="inp" id="in-age" type="number" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="chk-row hidden" id="mult-row" onclick="toggleMult()">
+     <button class="chk" id="mult-chk" type="button"></button>
+     <span style="font-size:13.5px;font-weight:600" id="mult-lbl"></span>
+    </div>
+   </div>
+   <div class="stage-row" id="stage-row"></div>
+   <div id="banner"></div>
+   <p class="subnote hidden" id="extra-note"></p>
+  </section>
+
+  <section id="sec-ticket">
+   <div class="sec-tag"><span class="sec-num">02</span><h2 id="ticket-title">Ration ticket</h2></div>
+   <div class="ticket">
+    <div class="t-head">
+     <div class="t-meta" id="t-meta"></div>
+     <div class="t-count" id="t-count"></div>
+    </div>
+    <div id="t-rows"></div>
+    <div class="t-foot">
+     <button class="link-btn" id="price-toggle" onclick="togglePrices()"></button>
+     <div class="t-total" id="t-total"></div>
+    </div>
+   </div>
+   <p class="footnote" id="ticket-note"></p>
+  </section>
+
+  <section id="sec-mix">
+   <div class="sec-tag"><span class="sec-num">03</span><h2>Mixing steps</h2></div>
+   <div class="card">
+    <div class="prog" id="mix-prog"></div>
+    <div id="mix-list"></div>
+   </div>
+  </section>
+
+  <section>
+   <div class="sec-tag"><span class="sec-num">04</span><h2>Feed conversion check</h2></div>
+   <div class="card">
+    <p class="footnote" style="margin:0 0 12px" id="fcr-intro"></p>
+    <div class="fields">
+     <label class="f"><span class="f-lbl">Total feed used (kg)</span><input class="inp" id="f-feed" type="number" min="0" inputmode="decimal" placeholder="kg"></label>
+     <label class="f"><span class="f-lbl">Number of animals</span><input class="inp" id="f-n" type="number" min="0" step="1" inputmode="numeric" placeholder="head"></label>
+     <label class="f"><span class="f-lbl">Avg start weight (kg)</span><input class="inp" id="f-w0" type="number" min="0" inputmode="decimal" placeholder="kg"></label>
+     <label class="f"><span class="f-lbl">Avg current weight (kg)</span><input class="inp" id="f-w1" type="number" min="0" inputmode="decimal" placeholder="kg"></label>
+     <label class="f"><span class="f-lbl">Days on feed (optional)</span><input class="inp" id="f-days" type="number" min="0" step="1" inputmode="numeric" placeholder="days"></label>
+    </div>
+    <div id="fcr-out"></div>
+   </div>
+  </section>`;
+
+ // species grid
+ const g=$("sp-grid");
+ g.innerHTML=SPECIES.map(s=>`
+  <button class="sp-btn" id="sp-${s.id}" onclick="setSpecies('${s.id}')">
+   <div class="ico">${s.icon}</div><div class="nm">${esc(s.name)}</div>
+   <div class="fc">FCR ${s.fcr}:1</div>
+  </button>`).join("");
+
+ // mix steps
+ $("mix-list").innerHTML=MIX_STEPS.map((t,i)=>`
+  <div class="step-row" id="mix-row-${i}" onclick="toggleMixStep(${i})">
+   <button class="chk" id="mix-chk-${i}" type="button"></button>
+   <div class="step-txt"><span class="step-n">${i+1}.</span>${esc(t)}</div>
+  </div>`).join("");
+
+ // wire inputs
+ $("in-count").value=S.count;
+ $("in-batch").value=S.batchKg;
+ $("in-age").value=S.age;
+ $("in-count").addEventListener("input",e=>{S.count=e.target.value;save();updateTicket();});
+ $("in-batch").addEventListener("input",e=>{S.batchKg=e.target.value;save();updateTicket();});
+ $("in-age").addEventListener("input",e=>{S.age=e.target.value;S.manualStage=null;save();refreshRations(false);});
+ ["f-feed","f-n","f-w0","f-w1","f-days"].forEach(id=>{
+  const map={"f-feed":"fFeed","f-n":"fN","f-w0":"fW0","f-w1":"fW1","f-days":"fDays"};
+  $(id).value=S[map[id]];
+  $(id).addEventListener("input",e=>{S[map[id]]=e.target.value;save();updateFCR();});
+ });
+
+ refreshRations(true);
+}
+
+function setSpecies(id){
+ S.spId=id;S.manualStage=null;S.useMult=false;
+ S.age=String(sp().stages[0].from);
+ $("in-age").value=S.age;
+ save();refreshRations(true);
+}
+function setMode(m){S.mode=m;save();refreshRations(false);}
+function toggleMult(){S.useMult=!S.useMult;save();refreshRations(false);}
+function togglePrices(){S.showPrices=!S.showPrices;save();refreshRations(false);}
+function selectStage(id){S.manualStage=id;save();refreshRations(false);}
+function toggleGather(name){const k=S.spId+(curStage()?curStage().id:"")+"::"+name;S.gathered[k]=!S.gathered[k];save();updateTicket();}
+function toggleMixStep(i){S.mixSteps[i]=!S.mixSteps[i];save();updateMixSteps();}
+
+function refreshRations(full){
+ const spx=sp();
+ SPECIES.forEach(s=>$("sp-"+s.id).classList.toggle("on",s.id===S.spId));
+ $("mode-animals").classList.toggle("on",S.mode==="animals");
+ $("mode-batch").classList.toggle("on",S.mode==="batch");
+ $("wrap-count").classList.toggle("hidden",S.mode!=="animals");
+ $("wrap-batch").classList.toggle("hidden",S.mode!=="batch");
+ $("lbl-count").textContent="Number of "+spx.name.toLowerCase();
+
+ // multiplier
+ $("mult-row").classList.toggle("hidden",!spx.multiplier);
+ if(spx.multiplier){$("mult-lbl").textContent=spx.multiplier.label;$("mult-chk").classList.toggle("on",S.useMult);$("mult-chk").textContent=S.useMult?"✓":"";}
+
+ // stages
+ const auto=stageFor(spx,parseFloat(S.age));
+ const st=curStage();
+ $("stage-row").innerHTML=spx.stages.map(x=>{
+  const on=st&&st.id===x.id, isAuto=auto.type==="in"&&auto.stage.id===x.id;
+  return `<button class="stage-btn${on?" on":""}" onclick="selectStage('${x.id}')">
+   <div class="lb">${esc(x.label)} ${isAuto?"●":""}</div>
+   <div class="wk">wk ${x.from}–${x.to}</div></button>`;
+ }).join("");
+
+ // banner
+ let b=null;
+ if(auto.type==="in"&&S.manualStage==null){
+  const wl=auto.stage.to-parseFloat(S.age);
+  const next=spx.stages[spx.stages.indexOf(auto.stage)+1];
+  if(next&&wl<=1)b={t:"warn",x:wl<=0?`Last week on ${auto.stage.label} — switch to the ${next.label} mix next week. Change over gradually across 3–4 days.`:`1 week left on ${auto.stage.label}. Prepare ingredients for the ${next.label} mix.`};
+  else if(next)b={t:"info",x:`${wl+1} weeks remaining on ${auto.stage.label}, then switch to ${next.label} at week ${next.from}.`};
+  else b={t:"info",x:`Final stage — feed ${auto.stage.label} until week ${auto.stage.to}, then the animals are ready.`};
+ }else if(auto.type==="before")b={t:"warn",x:spx.preNote||`This plan starts at week ${spx.stages[0].from}. Younger animals need milk / brooder-stage feeding.`};
+ else if(auto.type==="after")b={t:"good",x:`Past week ${spx.stages[spx.stages.length-1].to} — this group has finished the programme and should be ready for market or breeding selection.`};
+ else if(auto.type==="gap")b={t:"warn",x:spx.gapNote||"Between stages — blend the two mixes 50/50 this week."};
+ $("banner").innerHTML=b?`<div class="note ${b.t}">${b.t==="warn"?"⚠ ":b.t==="good"?"✓ ":"◷ "}${esc(b.x)}</div>`:"";
+
+ $("extra-note").classList.toggle("hidden",!(spx.extraNote&&st));
+ if(spx.extraNote)$("extra-note").textContent=spx.extraNote;
+
+ $("sec-ticket").classList.toggle("hidden",!st);
+ $("sec-mix").classList.toggle("hidden",!st);
+ if(st)buildTicketRows();
+ updateTicket();
+ updateMixSteps();
+ $("fcr-intro").innerHTML=`Target for ${esc(spx.name.toLowerCase())}: <b style="color:var(--ink);font-family:var(--mono)">${spx.fcr} : 1</b> — ${spx.fcr} kg of feed per 1 kg of weight gained${spx.fcrNote?" ("+spx.fcrNote+")":""}. Weigh a sample of animals to get average weights.`;
+ updateFCR();
+}
+
+function calcRows(){
+ const spx=sp(),st=curStage();
+ if(!st)return[];
+ const list=spx.ingredients.map(i=>({name:i.name,per:i.a[st.id]??0}));
+ const sum=list.reduce((t,r)=>t+r.per,0);
+ const factor=S.useMult&&spx.multiplier?spx.multiplier.factor:1;
+ const n=Math.max(0,parseFloat(S.count)||0);
+ const bk=Math.max(0,parseFloat(S.batchKg)||0);
+ return list.map(r=>{
+  const pct=sum?(r.per/sum)*100:0;
+  let total;
+  if(S.mode==="animals")total=r.per*n*factor;
+  else{const bu=spx.unit==="g"?bk*1000:bk;total=(pct/100)*bu;}
+  return{...r,pct,total};
+ });
+}
+
+function buildTicketRows(){
+ const spx=sp(),st=curStage(),rows=calcRows();
+ $("ticket-title").textContent=`Ration ticket — ${spx.name} · ${st.label}`;
+ $("t-rows").innerHTML=rows.map((r,i)=>{
+  const nm=esc(r.name);
+  return `<div class="t-row" id="t-row-${i}">
+   <button class="chk" id="t-chk-${i}" type="button" onclick="toggleGather('${nm.replace(/'/g,"\\'")}')"></button>
+   <div class="t-mid"><div class="t-name">${nm}</div><div class="t-pct" id="t-pct-${i}"></div></div>
+   ${S.showPrices?`<input class="inp t-price" id="t-price-${i}" type="number" min="0" inputmode="decimal" placeholder="K/kg">`:""}
+   <div class="t-qty" id="t-qty-${i}"></div>
+  </div>`;
+ }).join("");
+ if(S.showPrices)rows.forEach((r,i)=>{
+  const el=$("t-price-"+i);
+  el.value=S.prices[r.name]??"";
+  el.addEventListener("input",e=>{S.prices[r.name]=e.target.value;save();updateTicket();});
+ });
+}
+
+function updateTicket(){
+ const spx=sp(),st=curStage();
+ if(!st)return;
+ const rows=calcRows();
+ let gathered=0,total=0,cost=0;
+ rows.forEach((r,i)=>{
+  const k=S.spId+st.id+"::"+r.name,done=!!S.gathered[k];
+  if(done)gathered++;
+  total+=r.total;
+  const row=$("t-row-"+i);if(!row)return;
+  row.classList.toggle("done",done);
+  $("t-chk-"+i).classList.toggle("on",done);
+  $("t-chk-"+i).textContent=done?"✓":"";
+  $("t-pct-"+i).textContent=r.pct.toFixed(1)+"% of mix";
+  $("t-qty-"+i).textContent=r.per===0?"—":fmtQty(r.total,spx.unit);
+  if(S.showPrices){const p=parseFloat(S.prices[r.name])||0;const kg=spx.unit==="g"?r.total/1000:r.total;cost+=kg*p;}
+ });
+ $("t-meta").textContent=S.mode==="animals"
+  ?`${parseFloat(S.count)||0} animal(s)${S.useMult&&spx.multiplier?" · ×"+spx.multiplier.factor:""} · whole ${st.label.toLowerCase()} stage`
+  :`${parseFloat(S.batchKg)||0} kg batch · mixed to ${st.label.toLowerCase()} percentages`;
+ const tc=$("t-count");tc.textContent=`${gathered}/${rows.length} gathered`;tc.classList.toggle("done",gathered===rows.length);
+ $("price-toggle").textContent=S.showPrices?"Hide prices":"+ Add ingredient prices (Kwacha/kg)";
+ $("t-total").innerHTML=`TOTAL ${fmtQty(total,spx.unit)}${S.showPrices&&cost>0?` <span class="cost">· K${cost.toFixed(2)}</span>`:""}`;
+ $("ticket-note").textContent=`Quantities in "by number of animals" mode cover the entire ${st.label.toLowerCase()} stage (weeks ${st.from}–${st.to}) per animal, straight from the formulation book. Use "by batch size" to mix a standard 25 kg or 50 kg bag at the same percentages.`;
+}
+
+function updateMixSteps(){
+ let done=0;
+ MIX_STEPS.forEach((_,i)=>{
+  const on=!!S.mixSteps[i];if(on)done++;
+  const row=$("mix-row-"+i);if(!row)return;
+  row.classList.toggle("done",on);
+  $("mix-chk-"+i).classList.toggle("on",on);
+  $("mix-chk-"+i).textContent=on?"✓":"";
+ });
+ const p=$("mix-prog");if(p){p.textContent=`${done}/${MIX_STEPS.length} steps done`;p.classList.toggle("done",done===MIX_STEPS.length);}
+}
+
+function updateFCR(){
+ const spx=sp(),out=$("fcr-out");if(!out)return;
+ const feed=parseFloat(S.fFeed),n=parseFloat(S.fN),w0=parseFloat(S.fW0),w1=parseFloat(S.fW1);
+ if(!feed||!n||isNaN(w0)||isNaN(w1)){out.innerHTML="";return;}
+ const gain=(w1-w0)*n;
+ if(gain<=0){out.innerHTML=`<div class="result err">Final weight must be higher than starting weight.</div>`;return;}
+ const fcr=feed/gain;
+ const days=parseFloat(S.fDays);
+ const adg=days>0?((w1-w0)*1000)/days:null;
+ const status=fcr<=spx.fcr?"good":fcr<=spx.fcr*1.15?"ok":"high";
+ const msg=status==="good"?"At or better than target — the ration and management are working. Keep everything the same."
+  :status==="ok"?"Slightly above target. Check feed wastage at troughs, water supply, and that the correct stage mix is being fed."
+  :"Well above target — check for disease or parasites, trough spillage, stale or mouldy feed, cold stress, or an outdated stage mix.";
+ out.innerHTML=`<div class="result ${status}">
+  <div class="big">FCR ${fcr.toFixed(2)} : 1</div>
+  ${adg?`<div class="adg">ADG ${Math.round(adg)} g/animal/day</div>`:""}
+  <div class="msg">Group gained <b>${gain.toFixed(1)} kg</b> total. ${msg}</div></div>`;
+}
+
+/* ================= SILAGE ================= */
+function buildSilage(){
+ const v=$("view-silage");
+ v.innerHTML=`
+  <section>
+   <div class="sec-tag"><span class="sec-num">01</span><h2>Choose the crop</h2></div>
+   <div class="grid crop-grid" id="crop-grid"></div>
+   <div class="card">
+    <span class="f-lbl">When to cut</span>
+    <p style="font-size:14px;line-height:1.55;margin-top:2px;font-weight:600" id="crop-ready"></p>
+    <p style="font-size:13px;line-height:1.55;margin-top:8px;color:var(--mute)" id="crop-note"></p>
+    <div class="note info">Target 60–70% moisture. Squeeze a handful hard — if water drips out it's too wet; if it springs apart it's too dry.</div>
+   </div>
+  </section>
+
+  <section>
+   <div class="sec-tag"><span class="sec-num">02</span><h2>Size the silo</h2></div>
+   <div class="card">
+    <div class="pill-row">
+     <button class="pill" id="m-pit" onclick="setMethod('pit')">Pit / trench silo</button>
+     <button class="pill" id="m-bag" onclick="setMethod('bag')">Tube / bag silo</button>
+    </div>
+    <div class="fields three" id="pit-fields">
+     <label class="f"><span class="f-lbl">Length (m)</span><input class="inp" id="s-l" type="number" min="0" inputmode="decimal"></label>
+     <label class="f"><span class="f-lbl">Width (m)</span><input class="inp" id="s-w" type="number" min="0" inputmode="decimal"></label>
+     <label class="f"><span class="f-lbl">Depth (m)</span><input class="inp" id="s-d" type="number" min="0" inputmode="decimal"></label>
+    </div>
+    <div class="fields hidden" id="bag-fields">
+     <label class="f"><span class="f-lbl">Number of bags</span><input class="inp" id="s-bags" type="number" min="0" step="1" inputmode="numeric"></label>
+     <label class="f"><span class="f-lbl">Kg per bag when packed</span><input class="inp" id="s-bagkg" type="number" min="0" inputmode="decimal"></label>
+    </div>
+    <div class="fields mt16">
+     <label class="f"><span class="f-lbl">Animals to feed</span><input class="inp" id="s-head" type="number" min="0" step="1" inputmode="numeric"></label>
+     <label class="f"><span class="f-lbl">Silage per head per day (kg)</span><input class="inp" id="s-perhead" type="number" min="0" inputmode="decimal"></label>
+    </div>
+    <div class="footnote" style="margin-top:6px">Rough daily rates: goat or sheep 2–4 kg · pig 1–2 kg as a supplement · rabbits a handful each.</div>
+    <div class="mt16"><label class="f"><span class="f-lbl">Date you'll seal the silo</span><input class="inp" id="s-date" type="date"></label></div>
+   </div>
+  </section>
+
+  <section>
+   <div class="sec-tag"><span class="sec-num">03</span><h2>What you'll need</h2></div>
+   <div class="ticket silo"><div class="stats" id="sil-stats"></div></div>
+   <div id="sil-warn"></div>
+  </section>
+
+  <section>
+   <div class="sec-tag"><span class="sec-num">04</span><h2>Making it, step by step</h2></div>
+   <div class="card">
+    <div class="prog" id="sil-prog"></div>
+    <div id="sil-list"></div>
+   </div>
+   <p class="footnote" id="pit-tip">Dig the trench on higher ground with sloping walls so rainwater drains away, and finish the pit slightly domed so water runs off the cover instead of pooling on it.</p>
+  </section>
+
+  <section>
+   <div class="sec-tag"><span class="sec-num">05</span><h2>Checking it on opening day</h2></div>
+   <div class="card">${QUALITY_CHECKS.map(([k,x])=>`<div class="q-row"><div class="q-k">${k}</div><div class="q-v">${esc(x)}</div></div>`).join("")}</div>
+   <div class="note warn">⚠ Introduce silage gradually over a week, starting small. A sudden full ration causes scouring and off-feed animals.</div>
+  </section>`;
+
+ $("crop-grid").innerHTML=CROPS.map(c=>`
+  <button class="crop-btn" id="crop-${c.id}" onclick="setCrop('${c.id}')">
+   <div class="nm">${esc(c.name)}</div><div class="rd">ready in ${c.ferment}d</div>
+  </button>`).join("");
+
+ $("sil-list").innerHTML=SILAGE_STEPS.map((t,i)=>`
+  <div class="step-row" id="sil-row-${i}" onclick="toggleSilStep(${i})">
+   <button class="chk" id="sil-chk-${i}" type="button"></button>
+   <div class="step-txt"><span class="step-n">${i+1}.</span>${esc(t)}</div>
+  </div>`).join("");
+
+ const wire=(id,key)=>{$(id).value=S[key];$(id).addEventListener("input",e=>{S[key]=e.target.value;save();updateSilage();});};
+ wire("s-l","L");wire("s-w","W");wire("s-d","D");
+ wire("s-bags","bags");wire("s-bagkg","bagKg");
+ wire("s-head","head");wire("s-perhead","perHead");
+ wire("s-date","sealDate");
+
+ refreshSilage();
+}
+
+function setCrop(id){S.cropId=id;save();refreshSilage();}
+function setMethod(m){S.method=m;save();refreshSilage();}
+function toggleSilStep(i){S.silSteps[i]=!S.silSteps[i];save();updateSilSteps();}
+
+function refreshSilage(){
+ CROPS.forEach(c=>$("crop-"+c.id).classList.toggle("on",c.id===S.cropId));
+ $("m-pit").classList.toggle("on",S.method==="pit");
+ $("m-bag").classList.toggle("on",S.method==="bag");
+ $("pit-fields").classList.toggle("hidden",S.method!=="pit");
+ $("bag-fields").classList.toggle("hidden",S.method!=="bag");
+ $("pit-tip").classList.toggle("hidden",S.method!=="pit");
+ $("crop-ready").textContent=crop().ready;
+ $("crop-note").textContent=crop().note;
+ updateSilage();
+ updateSilSteps();
+}
+
+function updateSilage(){
+ const c=crop();
+ let capacity;
+ if(S.method==="pit"){
+  const vol=(parseFloat(S.L)||0)*(parseFloat(S.W)||0)*(parseFloat(S.D)||0);
+  capacity=vol*c.density;
+ }else capacity=(parseFloat(S.bags)||0)*(parseFloat(S.bagKg)||0);
+ const fresh=capacity*1.12;
+ const molasses=(fresh*c.molasses)/100, water=molasses*2;
+ const bran=c.bran?fresh/12:0, hyacinth=c.bran?fresh-bran:0;
+ const area=c.yieldT?fresh/1000/c.yieldT:null;
+ const daily=(parseFloat(S.head)||0)*(parseFloat(S.perHead)||0);
+ const days=daily>0?capacity/daily:null;
+ const ready=new Date(S.sealDate);ready.setDate(ready.getDate()+c.ferment);
+ const readyStr=isNaN(ready.getTime())?"—":ready.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+
+ const stat=(lbl,val,sub,color)=>`<div class="stat"><div class="s-lbl">${lbl}</div><div class="s-val"${color?` style="color:${color}"`:""}>${val}</div>${sub?`<div class="s-sub">${sub}</div>`:""}</div>`;
+ let html="";
+ html+=stat("Silage it will hold",fmtT(capacity),"","var(--silo)");
+ html+=stat("Fresh forage to cut",fmtT(fresh),"includes ~12% settling loss");
+ if(c.molasses>0)html+=stat(`Molasses (${c.molasses}%)`,fmtT(molasses),`+ ${fmtT(water)} water · dilute 1:2`);
+ if(c.bran){html+=stat("Chopped hyacinth (11 parts)",fmtT(hyacinth),"");html+=stat("Maize bran (1 part)",fmtT(bran),"");}
+ if(area!=null)html+=stat("Land to harvest (est.)",area<1?Math.round(area*10000)+" m²":area.toFixed(2)+" ha",`at ~${c.yieldT} t/ha fresh`);
+ html+=stat("Ready to open",readyStr,`${c.ferment} days sealed`,"var(--gold)");
+ html+=stat("Will feed the animals for",days?Math.floor(days)+" days":"—",daily?fmtT(daily)+" a day":"enter herd size");
+ $("sil-stats").innerHTML=html;
+
+ let w="";
+ if(days!=null&&days>0&&days<150)w+=`<div class="note warn">⚠ Under five months of feed. Zambia's dry season runs roughly May to November — size the silo for at least 180 days if you want to bridge the whole gap.</div>`;
+ if(days!=null&&days>365)w+=`<div class="note warn">⚠ Over a year's supply. Well-sealed silage keeps about 12 months, so split this into two smaller silos and open them in turn rather than leaving one big face standing open.</div>`;
+ if(c.bran)w+=`<div class="note info">Hyacinth silage is roughly 20% dry matter and 13% crude protein — a supplement, not a whole ration. Suits pigs, goats and rabbits; poultry do poorly on it.</div>`;
+ $("sil-warn").innerHTML=w;
+}
+
+function updateSilSteps(){
+ let done=0;
+ SILAGE_STEPS.forEach((_,i)=>{
+  const on=!!S.silSteps[i];if(on)done++;
+  const row=$("sil-row-"+i);if(!row)return;
+  row.classList.toggle("done",on);
+  $("sil-chk-"+i).classList.toggle("on",on);
+  $("sil-chk-"+i).textContent=on?"✓":"";
+ });
+ const p=$("sil-prog");if(p){p.textContent=`${done}/${SILAGE_STEPS.length} steps done`;p.classList.toggle("done",done===SILAGE_STEPS.length);}
+}
+
+/* ================= INIT ================= */
+load();
+buildRations();
+buildSilage();
+setTab(S.tab==="silage"?"silage":"rations");
+</script>
+</body>
+</html>
